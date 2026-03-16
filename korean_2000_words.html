@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한국어 2000 mots — Révision coréen</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f8f7f4;color:#1a1a18;padding:1rem}
+.app{max-width:800px;margin:0 auto;padding:1rem 0}
+.title{font-size:22px;font-weight:500;color:#1a1a18;margin-bottom:4px}
+.subtitle{font-size:13px;color:#6b6a66;margin-bottom:1.5rem}
+.tabs{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{padding:6px 16px;border:0.5px solid #b4b2a9;border-radius:8px;background:transparent;cursor:pointer;font-size:13px;color:#6b6a66;transition:all .15s}
+.tab.active{background:#e8e7e0;color:#1a1a18;border-color:#888780;font-weight:500}
+.tab:hover:not(.active){background:#e8e7e0}
+.sec-wrap{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.2rem}
+.sec-btn{padding:4px 11px;border:0.5px solid #d3d1c7;border-radius:20px;background:transparent;cursor:pointer;font-size:12px;color:#6b6a66;transition:all .15s}
+.sec-btn.active{background:#E6F1FB;color:#0C447C;border-color:#85B7EB}
+.stats{display:flex;gap:10px;margin-bottom:1.2rem;flex-wrap:wrap}
+.stat{background:#f1efe8;border-radius:8px;padding:.6rem .9rem;flex:1;min-width:80px}
+.stat-label{font-size:11px;color:#6b6a66;margin-bottom:3px}
+.stat-val{font-size:20px;font-weight:500;color:#1a1a18}
+.prog-bar{height:4px;background:#d3d1c7;border-radius:2px;margin-bottom:1.2rem;overflow:hidden}
+.prog-fill{height:100%;background:#378ADD;border-radius:2px;transition:width .3s}
+.fc-wrap{perspective:1000px;cursor:pointer;margin-bottom:1.2rem}
+.fc{width:100%;min-height:190px;position:relative;transform-style:preserve-3d;transition:transform .45s;border-radius:12px}
+.fc.flip{transform:rotateY(180deg)}
+.face{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;border:0.5px solid #d3d1c7;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem}
+.face-f{background:#ffffff}
+.face-b{background:#f1efe8;transform:rotateY(180deg)}
+.fc-kr{font-size:46px;font-weight:500;color:#1a1a18;margin-bottom:6px}
+.fc-rom{font-size:15px;color:#6b6a66;margin-bottom:4px}
+.fc-type{font-size:11px;color:#888780;padding:2px 8px;border:0.5px solid #d3d1c7;border-radius:10px}
+.fc-fr{font-size:26px;font-weight:500;color:#1a1a18;margin-bottom:8px;text-align:center}
+.fc-ex{font-size:13px;color:#6b6a66;text-align:center;max-width:320px}
+.fc-num{font-size:12px;color:#888780;margin-bottom:10px}
+.fc-hint{font-size:11px;color:#888780;margin-top:12px}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:1rem}
+.btn{padding:7px 18px;border:0.5px solid #b4b2a9;border-radius:8px;background:transparent;cursor:pointer;font-size:13px;color:#1a1a18;transition:all .15s}
+.btn:hover{background:#f1efe8}
+.btn.ok{border-color:#639922;color:#3B6D11}.btn.ok:hover{background:#EAF3DE}
+.btn.ko{border-color:#A32D2D;color:#791F1F}.btn.ko:hover{background:#FCEBEB}
+.w-list{display:grid;gap:4px}
+.w-row{display:grid;grid-template-columns:38px 1fr 1fr 1fr 60px;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;border:0.5px solid #d3d1c7;background:#ffffff;font-size:13px}
+.w-row:hover{background:#f1efe8}
+.w-n{color:#888780;font-size:11px}
+.w-kr{font-size:15px;font-weight:500;color:#1a1a18}
+.w-rom{color:#6b6a66;font-size:12px}
+.w-fr{color:#1a1a18}
+.w-type{font-size:11px;padding:2px 6px;border-radius:8px;background:#f1efe8;color:#6b6a66;text-align:center}
+.search{width:100%;padding:7px 12px;border:0.5px solid #b4b2a9;border-radius:8px;background:#ffffff;color:#1a1a18;font-size:14px;margin-bottom:1rem}
+.search:focus{outline:none;border-color:#888780}
+.expr-card{border:0.5px solid #d3d1c7;border-radius:12px;padding:1rem 1.2rem;margin-bottom:8px;background:#ffffff}
+.expr-cat{font-size:11px;color:#185FA5;background:#E6F1FB;padding:2px 8px;border-radius:8px;display:inline-block;margin-bottom:8px}
+.expr-kr{font-size:20px;font-weight:500;color:#1a1a18;margin-bottom:2px}
+.expr-rom{font-size:13px;color:#6b6a66;margin-bottom:5px}
+.expr-fr{font-size:14px;color:#1a1a18;margin-bottom:3px}
+.expr-note{font-size:12px;color:#888780}
+.empty{text-align:center;padding:2rem;color:#888780;font-size:14px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="title">한국어 2000 mots</div>
+<div class="subtitle">Les 2000 mots coréens les plus fréquents</div>
+<div class="tabs">
+  <button class="tab active" onclick="setTab('fc',this)">Flashcards</button>
+  <button class="tab" onclick="setTab('list',this)">Liste</button>
+  <button class="tab" onclick="setTab('expr',this)">Expressions</button>
+</div>
+<div id="v-fc">
+  <div class="sec-wrap" id="fc-secs"></div>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Total</div><div class="stat-val" id="s-tot">100</div></div>
+    <div class="stat"><div class="stat-label">Sus</div><div class="stat-val" id="s-ok" style="color:#3B6D11">0</div></div>
+    <div class="stat"><div class="stat-label">À revoir</div><div class="stat-val" id="s-ko" style="color:#A32D2D">0</div></div>
+    <div class="stat"><div class="stat-label">Restants</div><div class="stat-val" id="s-rem">100</div></div>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  <div class="fc-wrap" onclick="flip()">
+    <div class="fc" id="fc">
+      <div class="face face-f">
+        <div class="fc-num" id="fc-n">1/100</div>
+        <div class="fc-kr" id="fc-kr">나</div>
+        <div class="fc-rom" id="fc-rom">na</div>
+        <div class="fc-type" id="fc-type">pronom</div>
+        <div class="fc-hint">Cliquer pour retourner</div>
+      </div>
+      <div class="face face-b">
+        <div class="fc-num" id="fc-n2">1/100</div>
+        <div class="fc-fr" id="fc-fr">moi / je</div>
+        <div class="fc-ex" id="fc-ex">나는 학생이에요</div>
+      </div>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn ko" onclick="mark(false)">✗ À revoir</button>
+    <button class="btn" onclick="next()">→ Suivant</button>
+    <button class="btn ok" onclick="mark(true)">✓ Sus</button>
+  </div>
+  <div class="btns">
+    <button class="btn" onclick="reset()">Recommencer</button>
+    <button class="btn" onclick="shuffle()">Mélanger</button>
+  </div>
+</div>
+<div id="v-list" style="display:none">
+  <div class="sec-wrap" id="list-secs"></div>
+  <input class="search" type="text" placeholder="Rechercher coréen, romanisation ou français…" id="srch" oninput="renderList()">
+  <div id="list-cont"></div>
+</div>
+<div id="v-expr" style="display:none">
+  <div class="sec-wrap" id="expr-cats"></div>
+  <div id="expr-cont"></div>
+</div>
+</div>
+
+<script>
+const W=[
+{n:1,kr:"나",rom:"na",fr:"moi / je (informel)",type:"pronom",ex:"나는 학생이에요 — Je suis étudiant(e)"},
+{n:2,kr:"저",rom:"jeo",fr:"je (poli)",type:"pronom",ex:"저는 프랑스 사람이에요 — Je suis français(e)"},
+{n:3,kr:"너",rom:"neo",fr:"toi (informel)",type:"pronom",ex:"너는 어디 가? — Tu vas où ?"},
+{n:4,kr:"당신",rom:"dangsin",fr:"vous (formel)",type:"pronom",ex:"당신은 누구예요? — Qui êtes-vous ?"},
+{n:5,kr:"우리",rom:"uri",fr:"nous / notre",type:"pronom",ex:"우리 가족 — Notre famille"},
+{n:6,kr:"이것",rom:"igeot",fr:"ceci (proche)",type:"pronom",ex:"이것은 뭐예요? — Qu'est-ce que c'est ?"},
+{n:7,kr:"그것",rom:"geugeot",fr:"cela (loin du locuteur)",type:"pronom",ex:"그것을 주세요 — Donnez-moi ça"},
+{n:8,kr:"저것",rom:"jeogeot",fr:"cela (loin des deux)",type:"pronom",ex:"저것 봐요! — Regardez ça là-bas !"},
+{n:9,kr:"뭐",rom:"mwo",fr:"quoi / que",type:"pronom",ex:"뭐 먹었어요? — Qu'est-ce que vous avez mangé ?"},
+{n:10,kr:"누구",rom:"nugu",fr:"qui",type:"pronom",ex:"누구예요? — C'est qui ?"},
+{n:11,kr:"어디",rom:"eodi",fr:"où",type:"adverbe",ex:"어디 가요? — Où allez-vous ?"},
+{n:12,kr:"언제",rom:"eonje",fr:"quand",type:"adverbe",ex:"언제 와요? — Quand venez-vous ?"},
+{n:13,kr:"왜",rom:"wae",fr:"pourquoi",type:"adverbe",ex:"왜 그래요? — Pourquoi comme ça ?"},
+{n:14,kr:"어떻게",rom:"eotteoke",fr:"comment",type:"adverbe",ex:"어떻게 해요? — Comment on fait ?"},
+{n:15,kr:"얼마나",rom:"eolmana",fr:"combien",type:"adverbe",ex:"얼마나 걸려요? — Combien de temps ?"},
+{n:16,kr:"있다",rom:"itda",fr:"être / avoir / exister",type:"verbe",ex:"책이 있어요 — Il y a un livre"},
+{n:17,kr:"없다",rom:"eopda",fr:"ne pas avoir / exister",type:"verbe",ex:"시간이 없어요 — Je n'ai pas le temps"},
+{n:18,kr:"하다",rom:"hada",fr:"faire",type:"verbe",ex:"공부 해요 — J'étudie"},
+{n:19,kr:"되다",rom:"doeda",fr:"devenir",type:"verbe",ex:"의사가 됐어요 — Je suis devenu médecin"},
+{n:20,kr:"가다",rom:"gada",fr:"aller",type:"verbe",ex:"학교에 가요 — Je vais à l'école"},
+{n:21,kr:"오다",rom:"oda",fr:"venir",type:"verbe",ex:"집에 와요 — Il vient à la maison"},
+{n:22,kr:"보다",rom:"boda",fr:"voir / regarder",type:"verbe",ex:"영화 봐요 — Je regarde un film"},
+{n:23,kr:"알다",rom:"alda",fr:"savoir / connaître",type:"verbe",ex:"알아요 — Je sais"},
+{n:24,kr:"모르다",rom:"moreuda",fr:"ne pas savoir",type:"verbe",ex:"몰라요 — Je ne sais pas"},
+{n:25,kr:"말하다",rom:"malhada",fr:"parler / dire",type:"verbe",ex:"천천히 말해요 — Parlez lentement"},
+{n:26,kr:"먹다",rom:"meokda",fr:"manger",type:"verbe",ex:"밥 먹었어요? — Vous avez mangé ?"},
+{n:27,kr:"마시다",rom:"masida",fr:"boire",type:"verbe",ex:"물 마셔요 — Je bois de l'eau"},
+{n:28,kr:"사다",rom:"sada",fr:"acheter",type:"verbe",ex:"옷을 사요 — J'achète des vêtements"},
+{n:29,kr:"주다",rom:"juda",fr:"donner",type:"verbe",ex:"선물을 줬어요 — J'ai donné un cadeau"},
+{n:30,kr:"받다",rom:"batda",fr:"recevoir",type:"verbe",ex:"편지 받았어요 — J'ai reçu une lettre"},
+{n:31,kr:"듣다",rom:"deutda",fr:"écouter / entendre",type:"verbe",ex:"음악을 들어요 — J'écoute de la musique"},
+{n:32,kr:"읽다",rom:"ikda",fr:"lire",type:"verbe",ex:"책을 읽어요 — Je lis un livre"},
+{n:33,kr:"쓰다",rom:"sseuda",fr:"écrire / utiliser",type:"verbe",ex:"편지를 써요 — J'écris une lettre"},
+{n:34,kr:"만들다",rom:"mandeulda",fr:"faire / créer",type:"verbe",ex:"밥을 만들어요 — Je fais à manger"},
+{n:35,kr:"생각하다",rom:"saenggakhada",fr:"penser",type:"verbe",ex:"어떻게 생각해요? — Qu'en pensez-vous ?"},
+{n:36,kr:"좋다",rom:"jota",fr:"être bien / bon",type:"adj",ex:"날씨가 좋아요 — Il fait beau"},
+{n:37,kr:"싫다",rom:"silta",fr:"ne pas aimer",type:"adj",ex:"싫어요 — Je n'aime pas"},
+{n:38,kr:"크다",rom:"keuda",fr:"grand / gros",type:"adj",ex:"집이 커요 — La maison est grande"},
+{n:39,kr:"작다",rom:"jakda",fr:"petit",type:"adj",ex:"강아지가 작아요 — Le chien est petit"},
+{n:40,kr:"많다",rom:"manta",fr:"beaucoup / nombreux",type:"adj",ex:"사람이 많아요 — Il y a beaucoup de gens"},
+{n:41,kr:"적다",rom:"jeokda",fr:"peu / rare",type:"adj",ex:"돈이 적어요 — J'ai peu d'argent"},
+{n:42,kr:"빠르다",rom:"ppareuda",fr:"rapide",type:"adj",ex:"빠르게 해주세요 — Faites vite"},
+{n:43,kr:"느리다",rom:"neurida",fr:"lent",type:"adj",ex:"너무 느려요 — C'est trop lent"},
+{n:44,kr:"좋아하다",rom:"joahada",fr:"aimer (apprécier)",type:"verbe",ex:"음악을 좋아해요 — J'aime la musique"},
+{n:45,kr:"싫어하다",rom:"sireohadda",fr:"détester",type:"verbe",ex:"거짓말을 싫어해요 — Je déteste le mensonge"},
+{n:46,kr:"이",rom:"i",fr:"(sujet après consonne)",type:"particule",ex:"책이 있어요 — Il y a un livre"},
+{n:47,kr:"가",rom:"ga",fr:"(sujet après voyelle)",type:"particule",ex:"나가 할게요 — Je vais le faire"},
+{n:48,kr:"은",rom:"eun",fr:"(thème après consonne)",type:"particule",ex:"저는 학생이에요 — Je suis étudiant"},
+{n:49,kr:"는",rom:"neun",fr:"(thème après voyelle)",type:"particule",ex:"나는 행복해요 — Je suis heureux"},
+{n:50,kr:"을",rom:"eul",fr:"(objet après consonne)",type:"particule",ex:"밥을 먹어요 — Je mange du riz"},
+{n:51,kr:"를",rom:"reul",fr:"(objet après voyelle)",type:"particule",ex:"물를 마셔요 — Je bois de l'eau"},
+{n:52,kr:"에",rom:"e",fr:"à / dans (lieu, direction)",type:"particule",ex:"학교에 가요 — Je vais à l'école"},
+{n:53,kr:"에서",rom:"eseo",fr:"dans / à (lieu d'action)",type:"particule",ex:"카페에서 공부해요 — J'étudie au café"},
+{n:54,kr:"으로",rom:"euro",fr:"vers / avec (direction/moyen)",type:"particule",ex:"오른쪽으로 가세요 — Allez à droite"},
+{n:55,kr:"와/과",rom:"wa/gwa",fr:"et / avec",type:"particule",ex:"사과와 배 — Des pommes et des poires"},
+{n:56,kr:"도",rom:"do",fr:"aussi / également",type:"particule",ex:"저도 갈게요 — J'irai aussi"},
+{n:57,kr:"만",rom:"man",fr:"seulement",type:"particule",ex:"이것만 주세요 — Donnez-moi seulement ça"},
+{n:58,kr:"부터",rom:"buteo",fr:"depuis / à partir de",type:"particule",ex:"지금부터 시작해요 — On commence maintenant"},
+{n:59,kr:"까지",rom:"kkaji",fr:"jusqu'à",type:"particule",ex:"서울까지 — Jusqu'à Séoul"},
+{n:60,kr:"의",rom:"ui",fr:"de (possession)",type:"particule",ex:"나의 책 — Mon livre"},
+{n:61,kr:"네",rom:"ne",fr:"oui (informel)",type:"interjection",ex:"네, 알겠습니다 — Oui, j'ai compris"},
+{n:62,kr:"아니오",rom:"anio",fr:"non",type:"interjection",ex:"아니오, 아니에요 — Non, ce n'est pas ça"},
+{n:63,kr:"예",rom:"ye",fr:"oui (poli)",type:"interjection",ex:"예, 맞아요 — Oui, c'est exact"},
+{n:64,kr:"안",rom:"an",fr:"ne pas (négation)",type:"adverbe",ex:"안 가요 — Je n'y vais pas"},
+{n:65,kr:"못",rom:"mot",fr:"ne pas pouvoir",type:"adverbe",ex:"못 해요 — Je ne peux pas"},
+{n:66,kr:"잘",rom:"jal",fr:"bien",type:"adverbe",ex:"잘 먹겠습니다 — Je vais bien manger"},
+{n:67,kr:"매우",rom:"maeu",fr:"très / vraiment",type:"adverbe",ex:"매우 좋아요 — C'est très bien"},
+{n:68,kr:"너무",rom:"neomu",fr:"trop / vraiment",type:"adverbe",ex:"너무 비싸요 — C'est trop cher"},
+{n:69,kr:"아주",rom:"aju",fr:"très / tout à fait",type:"adverbe",ex:"아주 맛있어요 — C'est vraiment délicieux"},
+{n:70,kr:"조금",rom:"jogeum",fr:"un peu",type:"adverbe",ex:"조금만요 — Juste un peu"},
+{n:71,kr:"많이",rom:"mani",fr:"beaucoup",type:"adverbe",ex:"많이 드세요 — Mangez beaucoup"},
+{n:72,kr:"자주",rom:"jaju",fr:"souvent",type:"adverbe",ex:"자주 와요 — Venez souvent"},
+{n:73,kr:"항상",rom:"hangsang",fr:"toujours",type:"adverbe",ex:"항상 행복하세요 — Soyez toujours heureux"},
+{n:74,kr:"가끔",rom:"gakkeum",fr:"parfois",type:"adverbe",ex:"가끔 영화 봐요 — Je regarde parfois des films"},
+{n:75,kr:"빨리",rom:"ppalli",fr:"vite",type:"adverbe",ex:"빨리 오세요 — Venez vite"},
+{n:76,kr:"지금",rom:"jigeum",fr:"maintenant",type:"adverbe",ex:"지금 어디 있어요? — Vous êtes où maintenant ?"},
+{n:77,kr:"오늘",rom:"oneul",fr:"aujourd'hui",type:"nom",ex:"오늘 날씨가 좋아요 — Il fait beau aujourd'hui"},
+{n:78,kr:"내일",rom:"naeil",fr:"demain",type:"nom",ex:"내일 만나요 — On se voit demain"},
+{n:79,kr:"어제",rom:"eoje",fr:"hier",type:"nom",ex:"어제 뭐 했어요? — Vous avez fait quoi hier ?"},
+{n:80,kr:"이제",rom:"ije",fr:"maintenant / désormais",type:"adverbe",ex:"이제 가요 — J'y vais maintenant"},
+{n:81,kr:"사람",rom:"saram",fr:"personne / être humain",type:"nom",ex:"좋은 사람이에요 — C'est une bonne personne"},
+{n:82,kr:"친구",rom:"chingu",fr:"ami(e)",type:"nom",ex:"친구를 만나요 — Je rencontre un ami"},
+{n:83,kr:"가족",rom:"gajok",fr:"famille",type:"nom",ex:"가족이 있어요? — Avez-vous une famille ?"},
+{n:84,kr:"집",rom:"jip",fr:"maison",type:"nom",ex:"집에 가요 — Je rentre à la maison"},
+{n:85,kr:"학교",rom:"hakgyo",fr:"école",type:"nom",ex:"학교에 가요 — Je vais à l'école"},
+{n:86,kr:"일",rom:"il",fr:"travail / jour / chose",type:"nom",ex:"일이 많아요 — J'ai beaucoup de travail"},
+{n:87,kr:"물",rom:"mul",fr:"eau",type:"nom",ex:"물 주세요 — De l'eau s'il vous plaît"},
+{n:88,kr:"밥",rom:"bap",fr:"riz / repas",type:"nom",ex:"밥 먹었어요? — Vous avez mangé ?"},
+{n:89,kr:"돈",rom:"don",fr:"argent",type:"nom",ex:"돈이 없어요 — Je n'ai pas d'argent"},
+{n:90,kr:"시간",rom:"sigan",fr:"temps / heure",type:"nom",ex:"시간이 있어요? — Vous avez le temps ?"},
+{n:91,kr:"날",rom:"nal",fr:"jour",type:"nom",ex:"좋은 날이에요 — C'est une belle journée"},
+{n:92,kr:"말",rom:"mal",fr:"parole / langage",type:"nom",ex:"무슨 말이에요? — Qu'est-ce que vous dites ?"},
+{n:93,kr:"이름",rom:"ireum",fr:"nom / prénom",type:"nom",ex:"이름이 뭐예요? — Comment vous appelez-vous ?"},
+{n:94,kr:"나라",rom:"nara",fr:"pays",type:"nom",ex:"어느 나라예요? — De quel pays ?"},
+{n:95,kr:"한국",rom:"hanguk",fr:"Corée",type:"nom",ex:"한국 음식이 좋아요 — J'aime la cuisine coréenne"},
+{n:96,kr:"서울",rom:"seoul",fr:"Séoul",type:"nom",ex:"서울에 살아요 — J'habite à Séoul"},
+{n:97,kr:"영어",rom:"yeongeo",fr:"anglais",type:"nom",ex:"영어 할 수 있어요? — Vous parlez anglais ?"},
+{n:98,kr:"한국어",rom:"hangugeo",fr:"coréen (langue)",type:"nom",ex:"한국어 배워요 — J'apprends le coréen"},
+{n:99,kr:"숫자",rom:"sutja",fr:"chiffre / nombre",type:"nom",ex:"숫자를 써요 — J'écris des chiffres"},
+{n:100,kr:"언어",rom:"eoneo",fr:"langue",type:"nom",ex:"언어 배우기 좋아해요 — J'aime apprendre les langues"},
+{n:101,kr:"눈",rom:"nun",fr:"oeil / neige",type:"nom",ex:"눈이 예뻐요 — Vos yeux sont beaux"},
+{n:102,kr:"코",rom:"ko",fr:"nez",type:"nom",ex:"코가 높아요 — Il a un grand nez"},
+{n:103,kr:"입",rom:"ip",fr:"bouche",type:"nom",ex:"입을 열어요 — Ouvrez la bouche"},
+{n:104,kr:"귀",rom:"gwi",fr:"oreille",type:"nom",ex:"귀가 아파요 — J'ai mal à l'oreille"},
+{n:105,kr:"손",rom:"son",fr:"main",type:"nom",ex:"손 씻어요 — Lavez-vous les mains"},
+{n:106,kr:"발",rom:"bal",fr:"pied",type:"nom",ex:"발이 아파요 — J'ai mal au pied"},
+{n:107,kr:"머리",rom:"meori",fr:"tête / cheveux",type:"nom",ex:"머리가 아파요 — J'ai mal à la tête"},
+{n:108,kr:"몸",rom:"mom",fr:"corps",type:"nom",ex:"몸이 안 좋아요 — Je ne me sens pas bien"},
+{n:109,kr:"얼굴",rom:"eolgul",fr:"visage",type:"nom",ex:"얼굴이 예쁘네요 — Votre visage est joli"},
+{n:110,kr:"배",rom:"bae",fr:"ventre / bateau",type:"nom",ex:"배가 고파요 — J'ai faim"},
+{n:111,kr:"마음",rom:"maeum",fr:"cœur / esprit",type:"nom",ex:"마음이 따뜻해요 — Il a bon cœur"},
+{n:112,kr:"건강",rom:"geongang",fr:"santé",type:"nom",ex:"건강하세요 — Soyez en bonne santé"},
+{n:113,kr:"아프다",rom:"apeuda",fr:"avoir mal / être malade",type:"adj",ex:"머리가 아파요 — J'ai mal à la tête"},
+{n:114,kr:"피곤하다",rom:"pigonahada",fr:"être fatigué",type:"adj",ex:"피곤해요 — Je suis fatigué(e)"},
+{n:115,kr:"행복하다",rom:"haengbokhada",fr:"être heureux",type:"adj",ex:"행복해요 — Je suis heureux"},
+{n:116,kr:"슬프다",rom:"seulpeuda",fr:"être triste",type:"adj",ex:"슬퍼요 — Je suis triste"},
+{n:117,kr:"기쁘다",rom:"gippeuda",fr:"être content / joyeux",type:"adj",ex:"기뻐요 — Je suis content(e)"},
+{n:118,kr:"화나다",rom:"hwanada",fr:"être en colère",type:"expr",ex:"화가 났어요 — Je suis en colère"},
+{n:119,kr:"무섭다",rom:"museopda",fr:"effrayant / avoir peur",type:"adj",ex:"무서워요 — J'ai peur"},
+{n:120,kr:"부끄럽다",rom:"bukkeureupda",fr:"avoir honte / être gêné",type:"adj",ex:"부끄러워요 — J'ai honte"},
+{n:121,kr:"빨간색",rom:"ppalgan saek",fr:"rouge",type:"nom",ex:"빨간색이 좋아요 — J'aime le rouge"},
+{n:122,kr:"파란색",rom:"paran saek",fr:"bleu",type:"nom",ex:"하늘은 파란색이에요 — Le ciel est bleu"},
+{n:123,kr:"노란색",rom:"noran saek",fr:"jaune",type:"nom",ex:"노란색 꽃 — Des fleurs jaunes"},
+{n:124,kr:"초록색",rom:"chorok saek",fr:"vert",type:"nom",ex:"나무는 초록색이에요 — Les arbres sont verts"},
+{n:125,kr:"하얀색",rom:"hayan saek",fr:"blanc",type:"nom",ex:"하얀 눈 — La neige blanche"},
+{n:126,kr:"검은색",rom:"geomeun saek",fr:"noir",type:"nom",ex:"검은색 옷 — Des vêtements noirs"},
+{n:127,kr:"아버지",rom:"abeoji",fr:"père",type:"nom",ex:"아버지가 계세요? — Votre père est là ?"},
+{n:128,kr:"어머니",rom:"eomeoni",fr:"mère",type:"nom",ex:"어머니를 사랑해요 — J'aime ma mère"},
+{n:129,kr:"형",rom:"hyeong",fr:"grand frère (pour un homme)",type:"nom",ex:"형이 있어요 — J'ai un grand frère"},
+{n:130,kr:"오빠",rom:"oppa",fr:"grand frère (pour une femme)",type:"nom",ex:"오빠가 멋있어요 — Mon grand frère est cool"},
+{n:131,kr:"언니",rom:"eonni",fr:"grande sœur (pour une femme)",type:"nom",ex:"언니가 예뻐요 — Ma grande sœur est belle"},
+{n:132,kr:"누나",rom:"nuna",fr:"grande sœur (pour un homme)",type:"nom",ex:"누나가 요리해요 — Ma grande sœur cuisine"},
+{n:133,kr:"동생",rom:"dongsaeng",fr:"frère/sœur cadet(te)",type:"nom",ex:"동생이 둘 있어요 — J'ai deux cadets"},
+{n:134,kr:"남편",rom:"nampyeon",fr:"mari",type:"nom",ex:"남편이 좋은 사람이에요 — Mon mari est quelqu'un de bien"},
+{n:135,kr:"아내",rom:"anae",fr:"femme (épouse)",type:"nom",ex:"아내가 요리를 잘 해요 — Ma femme cuisine bien"},
+{n:136,kr:"아들",rom:"adeul",fr:"fils",type:"nom",ex:"아들이 귀여워요 — Mon fils est mignon"},
+{n:137,kr:"딸",rom:"ttal",fr:"fille",type:"nom",ex:"딸이 셋 있어요 — J'ai trois filles"},
+{n:138,kr:"할아버지",rom:"harabeoji",fr:"grand-père",type:"nom",ex:"할아버지가 건강하세요 — Mon grand-père est en bonne santé"},
+{n:139,kr:"할머니",rom:"halmeoni",fr:"grand-mère",type:"nom",ex:"할머니 요리가 최고예요 — La cuisine de grand-mère est la meilleure"},
+{n:140,kr:"아기",rom:"agi",fr:"bébé",type:"nom",ex:"아기가 자요 — Le bébé dort"},
+{n:141,kr:"남자",rom:"namja",fr:"homme / garçon",type:"nom",ex:"남자 친구 — Petit ami"},
+{n:142,kr:"여자",rom:"yeoja",fr:"femme / fille",type:"nom",ex:"여자 친구 — Petite amie"},
+{n:143,kr:"어린이",rom:"eorini",fr:"enfant",type:"nom",ex:"어린이가 놀아요 — L'enfant joue"},
+{n:144,kr:"학생",rom:"haksaeng",fr:"étudiant(e) / élève",type:"nom",ex:"저는 학생이에요 — Je suis étudiant(e)"},
+{n:145,kr:"선생님",rom:"seonsaengnim",fr:"professeur",type:"nom",ex:"선생님 감사합니다 — Merci professeur"},
+{n:146,kr:"의사",rom:"uisa",fr:"médecin",type:"nom",ex:"의사 선생님이 좋아요 — Ce médecin est gentil"},
+{n:147,kr:"직업",rom:"jigeop",fr:"métier / profession",type:"nom",ex:"직업이 뭐예요? — Quel est votre métier ?"},
+{n:148,kr:"회사",rom:"hoesa",fr:"entreprise",type:"nom",ex:"회사에 다녀요 — Je travaille en entreprise"},
+{n:149,kr:"병원",rom:"byeongwon",fr:"hôpital",type:"nom",ex:"병원에 가야 해요 — Il faut aller à l'hôpital"},
+{n:150,kr:"약",rom:"yak",fr:"médicament",type:"nom",ex:"약을 먹어요 — Je prends un médicament"},
+{n:151,kr:"음식",rom:"eumsik",fr:"nourriture / cuisine",type:"nom",ex:"한국 음식이 맛있어요 — La cuisine coréenne est délicieuse"},
+{n:152,kr:"고기",rom:"gogi",fr:"viande",type:"nom",ex:"고기를 구워요 — On fait griller la viande"},
+{n:153,kr:"채소",rom:"chaeso",fr:"légume",type:"nom",ex:"채소를 많이 먹어요 — Je mange beaucoup de légumes"},
+{n:154,kr:"과일",rom:"gwail",fr:"fruit",type:"nom",ex:"과일이 맛있어요 — Les fruits sont délicieux"},
+{n:155,kr:"김치",rom:"kimchi",fr:"kimchi",type:"nom",ex:"김치를 좋아해요 — J'aime le kimchi"},
+{n:156,kr:"커피",rom:"keopi",fr:"café",type:"nom",ex:"커피 한 잔 주세요 — Un café s'il vous plaît"},
+{n:157,kr:"차",rom:"cha",fr:"thé / voiture",type:"nom",ex:"차 마실래요? — Vous voulez du thé ?"},
+{n:158,kr:"빵",rom:"ppang",fr:"pain",type:"nom",ex:"빵을 사요 — J'achète du pain"},
+{n:159,kr:"옷",rom:"ot",fr:"vêtement",type:"nom",ex:"옷을 입어요 — Je mets mes vêtements"},
+{n:160,kr:"신발",rom:"sinbal",fr:"chaussures",type:"nom",ex:"신발이 예뻐요 — Ces chaussures sont jolies"},
+{n:161,kr:"날씨",rom:"nalsi",fr:"météo / temps",type:"nom",ex:"날씨가 좋아요 — Le temps est beau"},
+{n:162,kr:"비",rom:"bi",fr:"pluie",type:"nom",ex:"비가 와요 — Il pleut"},
+{n:163,kr:"바람",rom:"baram",fr:"vent",type:"nom",ex:"바람이 세요 — Le vent est fort"},
+{n:164,kr:"햇빛",rom:"haetbit",fr:"soleil / lumière",type:"nom",ex:"햇빛이 강해요 — Le soleil est fort"},
+{n:165,kr:"봄",rom:"bom",fr:"printemps",type:"nom",ex:"봄이 좋아요 — J'aime le printemps"},
+{n:166,kr:"여름",rom:"yeoreum",fr:"été",type:"nom",ex:"여름에 더워요 — Il fait chaud en été"},
+{n:167,kr:"가을",rom:"gaeul",fr:"automne",type:"nom",ex:"가을에 단풍이 예뻐요 — Les feuilles d'automne sont belles"},
+{n:168,kr:"겨울",rom:"gyeoul",fr:"hiver",type:"nom",ex:"겨울에 추워요 — Il fait froid en hiver"},
+{n:169,kr:"춥다",rom:"chupda",fr:"avoir froid / il fait froid",type:"adj",ex:"너무 추워요 — Il fait vraiment froid"},
+{n:170,kr:"덥다",rom:"deobda",fr:"avoir chaud / il fait chaud",type:"adj",ex:"너무 더워요 — Il fait vraiment chaud"},
+{n:171,kr:"따뜻하다",rom:"ttatteutada",fr:"chaud / chaleureux",type:"adj",ex:"날씨가 따뜻해요 — Le temps est doux"},
+{n:172,kr:"시원하다",rom:"siwonhada",fr:"frais / rafraîchissant",type:"adj",ex:"시원한 바람 — Une brise fraîche"},
+{n:173,kr:"산",rom:"san",fr:"montagne",type:"nom",ex:"산에 올라가요 — Je monte la montagne"},
+{n:174,kr:"바다",rom:"bada",fr:"mer",type:"nom",ex:"바다가 보여요 — On voit la mer"},
+{n:175,kr:"강",rom:"gang",fr:"fleuve / rivière",type:"nom",ex:"강에서 수영해요 — Je nage dans la rivière"},
+{n:176,kr:"나무",rom:"namu",fr:"arbre / bois",type:"nom",ex:"나무가 커요 — L'arbre est grand"},
+{n:177,kr:"꽃",rom:"kkot",fr:"fleur",type:"nom",ex:"꽃이 예뻐요 — Les fleurs sont belles"},
+{n:178,kr:"동물",rom:"dongmul",fr:"animal",type:"nom",ex:"동물을 좋아해요 — J'aime les animaux"},
+{n:179,kr:"개",rom:"gae",fr:"chien",type:"nom",ex:"개가 귀여워요 — Le chien est mignon"},
+{n:180,kr:"고양이",rom:"goyangi",fr:"chat",type:"nom",ex:"고양이가 자요 — Le chat dort"},
+{n:181,kr:"새",rom:"sae",fr:"oiseau",type:"nom",ex:"새가 날아요 — L'oiseau vole"},
+{n:182,kr:"길",rom:"gil",fr:"route / chemin",type:"nom",ex:"이 길이 맞아요? — C'est bien ce chemin ?"},
+{n:183,kr:"지하철",rom:"jihacheol",fr:"métro",type:"nom",ex:"지하철 타요 — Je prends le métro"},
+{n:184,kr:"버스",rom:"beoseu",fr:"bus",type:"nom",ex:"버스를 기다려요 — J'attends le bus"},
+{n:185,kr:"택시",rom:"taeksi",fr:"taxi",type:"nom",ex:"택시를 불러요 — J'appelle un taxi"},
+{n:186,kr:"비행기",rom:"bihaenggi",fr:"avion",type:"nom",ex:"비행기를 타요 — Je prends l'avion"},
+{n:187,kr:"기차",rom:"gicha",fr:"train",type:"nom",ex:"기차가 빨라요 — Le train est rapide"},
+{n:188,kr:"가게",rom:"gage",fr:"magasin / boutique",type:"nom",ex:"가게에 가요 — Je vais au magasin"},
+{n:189,kr:"시장",rom:"sijang",fr:"marché",type:"nom",ex:"시장에서 샀어요 — Je l'ai acheté au marché"},
+{n:190,kr:"식당",rom:"sikdang",fr:"restaurant",type:"nom",ex:"식당에서 먹어요 — Je mange au restaurant"},
+{n:191,kr:"카페",rom:"kape",fr:"café / coffee shop",type:"nom",ex:"카페에서 공부해요 — J'étudie au café"},
+{n:192,kr:"호텔",rom:"hotel",fr:"hôtel",type:"nom",ex:"호텔 예약했어요 — J'ai réservé un hôtel"},
+{n:193,kr:"공항",rom:"gonghang",fr:"aéroport",type:"nom",ex:"공항에 가야 해요 — Il faut aller à l'aéroport"},
+{n:194,kr:"은행",rom:"eunhaeng",fr:"banque",type:"nom",ex:"은행에 가요 — Je vais à la banque"},
+{n:195,kr:"우체국",rom:"ucheguk",fr:"bureau de poste",type:"nom",ex:"우체국이 어디예요? — Où est la poste ?"},
+{n:196,kr:"책",rom:"chaek",fr:"livre",type:"nom",ex:"책을 읽어요 — Je lis un livre"},
+{n:197,kr:"음악",rom:"eumak",fr:"musique",type:"nom",ex:"음악을 들어요 — J'écoute de la musique"},
+{n:198,kr:"영화",rom:"yeonghwa",fr:"film",type:"nom",ex:"영화 봐요 — Je regarde un film"},
+{n:199,kr:"드라마",rom:"deurama",fr:"drama / série",type:"nom",ex:"드라마가 재미있어요 — La série est intéressante"},
+{n:200,kr:"게임",rom:"geim",fr:"jeu (vidéo)",type:"nom",ex:"게임 해요? — Vous jouez aux jeux vidéo ?"},
+{n:201,kr:"년",rom:"nyeon",fr:"année / an",type:"nom",ex:"올해 몇 년이에요? — On est en quelle année ?"},
+{n:202,kr:"월",rom:"wol",fr:"mois",type:"nom",ex:"이번 달이 몇 월이에요? — On est quel mois ?"},
+{n:203,kr:"일",rom:"il",fr:"jour (du mois)",type:"nom",ex:"오늘 며칠이에요? — On est quel jour ?"},
+{n:204,kr:"주",rom:"ju",fr:"semaine",type:"nom",ex:"이번 주 — Cette semaine"},
+{n:205,kr:"요일",rom:"yoil",fr:"jour de la semaine",type:"nom",ex:"무슨 요일이에요? — Quel jour sommes-nous ?"},
+{n:206,kr:"월요일",rom:"woryoil",fr:"lundi",type:"nom",ex:"월요일에 만나요 — On se voit lundi"},
+{n:207,kr:"화요일",rom:"hwayoil",fr:"mardi",type:"nom",ex:"화요일이에요 — C'est mardi"},
+{n:208,kr:"수요일",rom:"suyoil",fr:"mercredi",type:"nom",ex:"수요일에 쉬어요 — Je me repose le mercredi"},
+{n:209,kr:"목요일",rom:"mogyoil",fr:"jeudi",type:"nom",ex:"목요일에 수업이 있어요 — J'ai cours le jeudi"},
+{n:210,kr:"금요일",rom:"geumyoil",fr:"vendredi",type:"nom",ex:"금요일 저녁 — Vendredi soir"},
+{n:211,kr:"토요일",rom:"toyoil",fr:"samedi",type:"nom",ex:"토요일에 쇼핑해요 — Je fais du shopping le samedi"},
+{n:212,kr:"일요일",rom:"ilyoil",fr:"dimanche",type:"nom",ex:"일요일에 쉬어요 — Je me repose le dimanche"},
+{n:213,kr:"아침",rom:"achim",fr:"matin / petit-déjeuner",type:"nom",ex:"아침에 운동해요 — Je fais du sport le matin"},
+{n:214,kr:"점심",rom:"jeomsim",fr:"midi / déjeuner",type:"nom",ex:"점심 먹었어요? — Vous avez déjeuné ?"},
+{n:215,kr:"저녁",rom:"jeonyeok",fr:"soir / dîner",type:"nom",ex:"저녁에 만나요 — On se voit ce soir"},
+{n:216,kr:"밤",rom:"bam",fr:"nuit",type:"nom",ex:"밤에 산책해요 — Je me promène la nuit"},
+{n:217,kr:"시",rom:"si",fr:"heure",type:"nom",ex:"몇 시예요? — Quelle heure est-il ?"},
+{n:218,kr:"분",rom:"bun",fr:"minute",type:"nom",ex:"삼십 분 — Trente minutes"},
+{n:219,kr:"초",rom:"cho",fr:"seconde",type:"nom",ex:"삼 초 — Trois secondes"},
+{n:220,kr:"일",rom:"il",fr:"un (sino-coréen)",type:"chiffre",ex:"일 층 — Premier étage"},
+{n:221,kr:"이",rom:"i",fr:"deux (sino-coréen)",type:"chiffre",ex:"이십 — vingt"},
+{n:222,kr:"삼",rom:"sam",fr:"trois (sino-coréen)",type:"chiffre",ex:"삼월 — mars"},
+{n:223,kr:"사",rom:"sa",fr:"quatre (sino-coréen)",type:"chiffre",ex:"사월 — avril"},
+{n:224,kr:"오",rom:"o",fr:"cinq (sino-coréen)",type:"chiffre",ex:"오월 — mai"},
+{n:225,kr:"육",rom:"yuk",fr:"six (sino-coréen)",type:"chiffre",ex:"육월 — juin"},
+{n:226,kr:"칠",rom:"chil",fr:"sept (sino-coréen)",type:"chiffre",ex:"칠월 — juillet"},
+{n:227,kr:"팔",rom:"pal",fr:"huit (sino-coréen)",type:"chiffre",ex:"팔월 — août"},
+{n:228,kr:"구",rom:"gu",fr:"neuf (sino-coréen)",type:"chiffre",ex:"구월 — septembre"},
+{n:229,kr:"십",rom:"sip",fr:"dix (sino-coréen)",type:"chiffre",ex:"십 분 — dix minutes"},
+{n:230,kr:"백",rom:"baek",fr:"cent",type:"chiffre",ex:"백 원 — 100 won"},
+{n:231,kr:"천",rom:"cheon",fr:"mille",type:"chiffre",ex:"천 원 — 1000 won"},
+{n:232,kr:"만",rom:"man",fr:"dix mille",type:"chiffre",ex:"만 원 — 10 000 won"},
+{n:233,kr:"하나",rom:"hana",fr:"un (coréen natif)",type:"chiffre",ex:"하나, 둘, 셋 — 1, 2, 3"},
+{n:234,kr:"둘",rom:"dul",fr:"deux (coréen natif)",type:"chiffre",ex:"두 개 주세요 — Donnez-m'en deux"},
+{n:235,kr:"셋",rom:"set",fr:"trois (coréen natif)",type:"chiffre",ex:"세 명이요 — Trois personnes"},
+{n:236,kr:"넷",rom:"net",fr:"quatre (coréen natif)",type:"chiffre",ex:"네 시 — 4 heures"},
+{n:237,kr:"다섯",rom:"daseot",fr:"cinq (coréen natif)",type:"chiffre",ex:"다섯 개 — cinq pièces"},
+{n:238,kr:"여섯",rom:"yeoseot",fr:"six (coréen natif)",type:"chiffre",ex:"여섯 살 — six ans"},
+{n:239,kr:"일곱",rom:"ilgop",fr:"sept (coréen natif)",type:"chiffre",ex:"일곱 시 — 7 heures"},
+{n:240,kr:"여덟",rom:"yeodeol",fr:"huit (coréen natif)",type:"chiffre",ex:"여덟 명 — huit personnes"},
+{n:241,kr:"아홉",rom:"ahop",fr:"neuf (coréen natif)",type:"chiffre",ex:"아홉 살 — neuf ans"},
+{n:242,kr:"열",rom:"yeol",fr:"dix (coréen natif)",type:"chiffre",ex:"열 개 — dix pièces"},
+{n:243,kr:"자다",rom:"jada",fr:"dormir",type:"verbe",ex:"잘 자요! — Bonne nuit !"},
+{n:244,kr:"일어나다",rom:"ireonada",fr:"se lever",type:"verbe",ex:"몇 시에 일어나요? — Vous vous levez à quelle heure ?"},
+{n:245,kr:"씻다",rom:"sitda",fr:"se laver",type:"verbe",ex:"손 씻어요 — Lavez-vous les mains"},
+{n:246,kr:"입다",rom:"ipda",fr:"porter (vêtement)",type:"verbe",ex:"뭐 입을까요? — Qu'est-ce que je mets ?"},
+{n:247,kr:"걷다",rom:"geotda",fr:"marcher",type:"verbe",ex:"걸어서 가요 — J'y vais à pied"},
+{n:248,kr:"달리다",rom:"dallida",fr:"courir",type:"verbe",ex:"공원에서 달려요 — Je cours au parc"},
+{n:249,kr:"앉다",rom:"anda",fr:"s'asseoir",type:"verbe",ex:"앉으세요 — Asseyez-vous"},
+{n:250,kr:"서다",rom:"seoda",fr:"se tenir debout",type:"verbe",ex:"여기 서 주세요 — Restez debout ici"},
+{n:251,kr:"찾다",rom:"chatda",fr:"chercher / trouver",type:"verbe",ex:"뭘 찾아요? — Vous cherchez quoi ?"},
+{n:252,kr:"기다리다",rom:"gidarida",fr:"attendre",type:"verbe",ex:"조금만 기다려요 — Attendez un peu"},
+{n:253,kr:"시작하다",rom:"sijak hada",fr:"commencer",type:"verbe",ex:"지금 시작해요 — On commence maintenant"},
+{n:254,kr:"끝나다",rom:"kkeutda",fr:"finir / se terminer",type:"verbe",ex:"수업이 끝났어요 — Le cours est terminé"},
+{n:255,kr:"열다",rom:"yeolda",fr:"ouvrir",type:"verbe",ex:"문을 열어요 — Ouvrez la porte"},
+{n:256,kr:"닫다",rom:"datda",fr:"fermer",type:"verbe",ex:"문을 닫으세요 — Fermez la porte"},
+{n:257,kr:"들어오다",rom:"deureooda",fr:"entrer",type:"verbe",ex:"들어오세요 — Entrez"},
+{n:258,kr:"나가다",rom:"nagada",fr:"sortir",type:"verbe",ex:"나가지 마세요 — Ne sortez pas"},
+{n:259,kr:"올라가다",rom:"ollagada",fr:"monter",type:"verbe",ex:"위로 올라가요 — On monte"},
+{n:260,kr:"내려가다",rom:"naeryeogada",fr:"descendre",type:"verbe",ex:"아래로 내려가요 — On descend"},
+{n:261,kr:"타다",rom:"tada",fr:"prendre (transport)",type:"verbe",ex:"버스를 타요 — Je prends le bus"},
+{n:262,kr:"내리다",rom:"naerida",fr:"descendre (transport)",type:"verbe",ex:"여기서 내려요 — Je descends ici"},
+{n:263,kr:"만나다",rom:"mannada",fr:"rencontrer",type:"verbe",ex:"내일 만나요 — On se voit demain"},
+{n:264,kr:"헤어지다",rom:"heoijeoda",fr:"se séparer / rompre",type:"verbe",ex:"헤어졌어요 — On s'est séparé(s)"},
+{n:265,kr:"결혼하다",rom:"gyeolhonhada",fr:"se marier",type:"verbe",ex:"결혼했어요? — Vous êtes marié(e) ?"},
+{n:266,kr:"일하다",rom:"ilhada",fr:"travailler",type:"verbe",ex:"어디서 일해요? — Où travaillez-vous ?"},
+{n:267,kr:"공부하다",rom:"gongbu hada",fr:"étudier",type:"verbe",ex:"한국어를 공부해요 — J'étudie le coréen"},
+{n:268,kr:"배우다",rom:"baeuda",fr:"apprendre",type:"verbe",ex:"배우는 게 좋아요 — J'aime apprendre"},
+{n:269,kr:"가르치다",rom:"gareichida",fr:"enseigner",type:"verbe",ex:"영어를 가르쳐요 — J'enseigne l'anglais"},
+{n:270,kr:"도와주다",rom:"dowajuda",fr:"aider",type:"verbe",ex:"도와주세요 — Aidez-moi"},
+{n:271,kr:"쉬다",rom:"swida",fr:"se reposer",type:"verbe",ex:"좀 쉬어요 — Reposez-vous un peu"},
+{n:272,kr:"놀다",rom:"nolda",fr:"jouer / s'amuser",type:"verbe",ex:"아이가 놀아요 — L'enfant joue"},
+{n:273,kr:"여행하다",rom:"yeohaenghada",fr:"voyager",type:"verbe",ex:"여행 좋아해요 — J'aime voyager"},
+{n:274,kr:"운동하다",rom:"undonghada",fr:"faire du sport",type:"verbe",ex:"매일 운동해요 — Je fais du sport tous les jours"},
+{n:275,kr:"요리하다",rom:"yorihada",fr:"cuisiner",type:"verbe",ex:"요리 잘 해요? — Vous cuisinez bien ?"},
+{n:276,kr:"청소하다",rom:"cheongsohada",fr:"nettoyer / ménage",type:"verbe",ex:"집을 청소해요 — Je nettoie la maison"},
+{n:277,kr:"전화하다",rom:"jeonhwahada",fr:"téléphoner",type:"verbe",ex:"나중에 전화할게요 — Je vous appellerai plus tard"},
+{n:278,kr:"연락하다",rom:"yeollakhada",fr:"contacter",type:"verbe",ex:"연락해 주세요 — Contactez-moi"},
+{n:279,kr:"보내다",rom:"bonaeda",fr:"envoyer",type:"verbe",ex:"메시지 보냈어요 — J'ai envoyé un message"},
+{n:280,kr:"이해하다",rom:"ihaehada",fr:"comprendre",type:"verbe",ex:"이해해요 — Je comprends"},
+{n:281,kr:"설명하다",rom:"seolmyeonghada",fr:"expliquer",type:"verbe",ex:"설명해 주세요 — Expliquez-moi"},
+{n:282,kr:"물어보다",rom:"mureoboda",fr:"demander / questionner",type:"verbe",ex:"물어봐도 돼요? — Je peux vous demander ?"},
+{n:283,kr:"대답하다",rom:"daedaphada",fr:"répondre",type:"verbe",ex:"대답해 주세요 — Répondez-moi"},
+{n:284,kr:"사랑하다",rom:"saranghada",fr:"aimer (amour)",type:"verbe",ex:"사랑해요 — Je vous aime"},
+{n:285,kr:"걱정하다",rom:"geokjeonghada",fr:"s'inquiéter",type:"verbe",ex:"걱정하지 마세요 — Ne vous inquiétez pas"},
+{n:286,kr:"조심하다",rom:"josimhada",fr:"faire attention",type:"verbe",ex:"조심하세요 — Faites attention"},
+{n:287,kr:"느끼다",rom:"neukkida",fr:"ressentir / sentir",type:"verbe",ex:"행복을 느껴요 — Je ressens du bonheur"},
+{n:288,kr:"믿다",rom:"mitda",fr:"croire / faire confiance",type:"verbe",ex:"믿어요 — Je vous fais confiance"},
+{n:289,kr:"원하다",rom:"wonhada",fr:"vouloir / désirer",type:"verbe",ex:"뭘 원해요? — Que voulez-vous ?"},
+{n:290,kr:"필요하다",rom:"piryohada",fr:"avoir besoin de",type:"verbe",ex:"도움이 필요해요 — J'ai besoin d'aide"},
+{n:291,kr:"노래하다",rom:"noraehada",fr:"chanter",type:"verbe",ex:"노래 잘 해요 — Vous chantez bien"},
+{n:292,kr:"춤추다",rom:"chumchuda",fr:"danser",type:"verbe",ex:"같이 춤춰요 — Dansons ensemble"},
+{n:293,kr:"웃다",rom:"utda",fr:"rire / sourire",type:"verbe",ex:"왜 웃어요? — Pourquoi vous riez ?"},
+{n:294,kr:"울다",rom:"ulda",fr:"pleurer",type:"verbe",ex:"왜 울어요? — Pourquoi vous pleurez ?"},
+{n:295,kr:"부르다",rom:"bureuda",fr:"appeler / chanter",type:"verbe",ex:"이름을 불러요 — J'appelle son nom"},
+{n:296,kr:"맞다",rom:"matda",fr:"être juste / correct",type:"verbe",ex:"네, 맞아요 — Oui, c'est juste"},
+{n:297,kr:"틀리다",rom:"teullida",fr:"se tromper / être faux",type:"verbe",ex:"틀렸어요 — C'est faux"},
+{n:298,kr:"바라다",rom:"barada",fr:"espérer / souhaiter",type:"verbe",ex:"잘 되기를 바라요 — J'espère que ça se passe bien"},
+{n:299,kr:"생기다",rom:"saengida",fr:"apparaître / se produire",type:"verbe",ex:"문제가 생겼어요 — Un problème est survenu"},
+{n:300,kr:"변하다",rom:"byeonhada",fr:"changer",type:"verbe",ex:"많이 변했어요 — Vous avez beaucoup changé"},
+{n:301,kr:"높다",rom:"nopda",fr:"haut / élevé",type:"adj",ex:"산이 높아요 — La montagne est haute"},
+{n:302,kr:"낮다",rom:"natda",fr:"bas",type:"adj",ex:"가격이 낮아요 — Le prix est bas"},
+{n:303,kr:"길다",rom:"gilda",fr:"long",type:"adj",ex:"머리가 길어요 — Les cheveux sont longs"},
+{n:304,kr:"짧다",rom:"jjalda",fr:"court",type:"adj",ex:"치마가 짧아요 — La jupe est courte"},
+{n:305,kr:"넓다",rom:"neolda",fr:"large / spacieux",type:"adj",ex:"방이 넓어요 — La chambre est spacieuse"},
+{n:306,kr:"좁다",rom:"jopda",fr:"étroit / petit",type:"adj",ex:"길이 좁아요 — La route est étroite"},
+{n:307,kr:"무겁다",rom:"mugeopda",fr:"lourd",type:"adj",ex:"가방이 무거워요 — Le sac est lourd"},
+{n:308,kr:"가볍다",rom:"gabyeopda",fr:"léger",type:"adj",ex:"이게 가벼워요 — C'est léger"},
+{n:309,kr:"맛있다",rom:"masitda",fr:"délicieux / bon",type:"adj",ex:"너무 맛있어요! — C'est délicieux !"},
+{n:310,kr:"맛없다",rom:"maseomda",fr:"pas bon",type:"adj",ex:"맛없어요 — Ce n'est pas bon"},
+{n:311,kr:"예쁘다",rom:"yeppeuda",fr:"beau / joli",type:"adj",ex:"정말 예뻐요 — C'est vraiment joli"},
+{n:312,kr:"귀엽다",rom:"gwiyeopda",fr:"mignon / adorable",type:"adj",ex:"너무 귀여워요! — C'est trop mignon !"},
+{n:313,kr:"멋있다",rom:"meositda",fr:"cool / stylé",type:"adj",ex:"정말 멋있어요 — C'est vraiment cool"},
+{n:314,kr:"재미있다",rom:"jaemiitda",fr:"intéressant / amusant",type:"adj",ex:"재미있어요! — C'est amusant !"},
+{n:315,kr:"재미없다",rom:"jaeimeomda",fr:"ennuyeux",type:"adj",ex:"너무 재미없어요 — C'est vraiment ennuyeux"},
+{n:316,kr:"어렵다",rom:"oryeopda",fr:"difficile",type:"adj",ex:"한국어가 어려워요 — Le coréen est difficile"},
+{n:317,kr:"쉽다",rom:"swipda",fr:"facile",type:"adj",ex:"이건 쉬워요 — C'est facile"},
+{n:318,kr:"비싸다",rom:"bissada",fr:"cher (prix)",type:"adj",ex:"너무 비싸요 — C'est trop cher"},
+{n:319,kr:"싸다",rom:"ssada",fr:"bon marché",type:"adj",ex:"싸게 팔아요 — C'est vendu bon marché"},
+{n:320,kr:"새롭다",rom:"saereopda",fr:"nouveau / récent",type:"adj",ex:"새로운 시작 — Un nouveau départ"},
+{n:321,kr:"중요하다",rom:"jungyohada",fr:"important",type:"adj",ex:"정말 중요해요 — C'est vraiment important"},
+{n:322,kr:"유명하다",rom:"yumyeonghada",fr:"célèbre / connu",type:"adj",ex:"유명한 식당 — Un restaurant célèbre"},
+{n:323,kr:"비슷하다",rom:"biseuthada",fr:"similaire",type:"adj",ex:"비슷해요 — C'est similaire"},
+{n:324,kr:"다르다",rom:"dareuda",fr:"différent",type:"adj",ex:"많이 달라요 — C'est très différent"},
+{n:325,kr:"같다",rom:"gatda",fr:"pareil / même",type:"adj",ex:"같아요 — C'est pareil"},
+{n:326,kr:"전화",rom:"jeonhwa",fr:"téléphone / appel",type:"nom",ex:"전화 받아요 — Je réponds au téléphone"},
+{n:327,kr:"문자",rom:"munja",fr:"texto / message",type:"nom",ex:"문자 보냈어요 — J'ai envoyé un SMS"},
+{n:328,kr:"인터넷",rom:"inteonet",fr:"internet",type:"nom",ex:"인터넷으로 찾아요 — Je cherche sur internet"},
+{n:329,kr:"컴퓨터",rom:"keompyuteo",fr:"ordinateur",type:"nom",ex:"컴퓨터로 일해요 — Je travaille sur ordinateur"},
+{n:330,kr:"핸드폰",rom:"haendeupuon",fr:"téléphone portable",type:"nom",ex:"핸드폰 어디 있어요? — Où est mon téléphone ?"},
+{n:331,kr:"사진",rom:"sajin",fr:"photo",type:"nom",ex:"사진 찍어요 — Je prends une photo"},
+{n:332,kr:"공원",rom:"gongwon",fr:"parc",type:"nom",ex:"공원에서 산책해요 — Je me promène au parc"},
+{n:333,kr:"방",rom:"bang",fr:"chambre / pièce",type:"nom",ex:"방이 좁아요 — La chambre est petite"},
+{n:334,kr:"주방",rom:"jubang",fr:"cuisine (pièce)",type:"nom",ex:"주방에서 요리해요 — Je cuisine dans la cuisine"},
+{n:335,kr:"욕실",rom:"yoksil",fr:"salle de bain",type:"nom",ex:"욕실이 어디예요? — Où est la salle de bain ?"},
+{n:336,kr:"문",rom:"mun",fr:"porte",type:"nom",ex:"문을 닫아요 — Je ferme la porte"},
+{n:337,kr:"창문",rom:"changmun",fr:"fenêtre",type:"nom",ex:"창문 열어요 — J'ouvre la fenêtre"},
+{n:338,kr:"책상",rom:"chaeksang",fr:"bureau (meuble)",type:"nom",ex:"책상에서 공부해요 — J'étudie à mon bureau"},
+{n:339,kr:"의자",rom:"uija",fr:"chaise",type:"nom",ex:"의자에 앉아요 — Je m'assieds sur la chaise"},
+{n:340,kr:"침대",rom:"chimdae",fr:"lit",type:"nom",ex:"침대에서 자요 — Je dors dans mon lit"},
+{n:341,kr:"냉장고",rom:"naengjanggo",fr:"réfrigérateur",type:"nom",ex:"냉장고에 있어요 — C'est dans le frigo"},
+{n:342,kr:"위",rom:"wi",fr:"en haut / dessus",type:"nom",ex:"위에 있어요 — C'est en haut"},
+{n:343,kr:"아래",rom:"arae",fr:"en bas / dessous",type:"nom",ex:"아래에 있어요 — C'est en bas"},
+{n:344,kr:"앞",rom:"ap",fr:"devant",type:"nom",ex:"앞에 서 주세요 — Mettez-vous devant"},
+{n:345,kr:"뒤",rom:"dwi",fr:"derrière",type:"nom",ex:"뒤에 있어요 — C'est derrière"},
+{n:346,kr:"옆",rom:"yeop",fr:"à côté",type:"nom",ex:"옆에 앉아요 — Asseyez-vous à côté"},
+{n:347,kr:"안",rom:"an",fr:"intérieur / dedans",type:"nom",ex:"안에 있어요 — C'est à l'intérieur"},
+{n:348,kr:"밖",rom:"bak",fr:"extérieur / dehors",type:"nom",ex:"밖에 나가요 — Je sors dehors"},
+{n:349,kr:"오른쪽",rom:"oreunjjok",fr:"droite",type:"nom",ex:"오른쪽으로 가세요 — Allez à droite"},
+{n:350,kr:"왼쪽",rom:"oenjjok",fr:"gauche",type:"nom",ex:"왼쪽으로 도세요 — Tournez à gauche"},
+{n:351,kr:"그래서",rom:"geuraeseo",fr:"donc / alors",type:"conj",ex:"그래서 갔어요 — Donc j'y suis allé"},
+{n:352,kr:"하지만",rom:"hajiman",fr:"mais / cependant",type:"conj",ex:"가고 싶지만 못 가요 — Je veux y aller mais je ne peux pas"},
+{n:353,kr:"그리고",rom:"geurigo",fr:"et / puis",type:"conj",ex:"그리고 나서 — Et ensuite"},
+{n:354,kr:"그런데",rom:"geureonde",fr:"mais / or",type:"conj",ex:"그런데 왜요? — Mais pourquoi ?"},
+{n:355,kr:"왜냐하면",rom:"waenyahanyeon",fr:"parce que",type:"conj",ex:"왜냐하면 바빠요 — Parce que je suis occupé"},
+{n:356,kr:"만약",rom:"manyak",fr:"si (condition)",type:"conj",ex:"만약 비가 오면 — S'il pleut"},
+{n:357,kr:"때문에",rom:"ttaemune",fr:"à cause de",type:"conj",ex:"날씨 때문에 — À cause de la météo"},
+{n:358,kr:"처음",rom:"cheoeum",fr:"d'abord / première fois",type:"adverbe",ex:"처음 만났어요 — On s'est rencontré pour la première fois"},
+{n:359,kr:"마지막",rom:"majimak",fr:"dernier / finalement",type:"adverbe",ex:"마지막으로 — Pour finir"},
+{n:360,kr:"다시",rom:"dasi",fr:"encore / à nouveau",type:"adverbe",ex:"다시 한번 — Encore une fois"},
+{n:361,kr:"함께",rom:"hamkke",fr:"ensemble",type:"adverbe",ex:"함께 해요 — Faisons ensemble"},
+{n:362,kr:"혼자",rom:"honja",fr:"seul(e)",type:"adverbe",ex:"혼자 갈 수 있어요 — Je peux y aller seul"},
+{n:363,kr:"아직",rom:"ajik",fr:"encore / pas encore",type:"adverbe",ex:"아직 안 왔어요 — Il n'est pas encore venu"},
+{n:364,kr:"벌써",rom:"beolsseo",fr:"déjà",type:"adverbe",ex:"벌써 왔어요? — Il est déjà là ?"},
+{n:365,kr:"곧",rom:"got",fr:"bientôt",type:"adverbe",ex:"곧 올 거예요 — Il viendra bientôt"},
+{n:366,kr:"나중에",rom:"najunge",fr:"plus tard",type:"adverbe",ex:"나중에 얘기해요 — On en parlera plus tard"},
+{n:367,kr:"먼저",rom:"meonjeo",fr:"d'abord / en premier",type:"adverbe",ex:"먼저 드세요 — Mangez d'abord"},
+{n:368,kr:"여행",rom:"yeohaeng",fr:"voyage",type:"nom",ex:"여행이 좋아요 — J'aime voyager"},
+{n:369,kr:"휴가",rom:"hyuga",fr:"vacances / congé",type:"nom",ex:"휴가 어디 갔어요? — Où êtes-vous allé en vacances ?"},
+{n:370,kr:"취미",rom:"chwimi",fr:"loisir / hobby",type:"nom",ex:"취미가 뭐예요? — Quel est votre loisir ?"},
+{n:371,kr:"꿈",rom:"kkum",fr:"rêve",type:"nom",ex:"꿈이 뭐예요? — Quel est votre rêve ?"},
+{n:372,kr:"목표",rom:"mokpyo",fr:"objectif / but",type:"nom",ex:"목표가 있어요? — Vous avez un objectif ?"},
+{n:373,kr:"계획",rom:"gyehoek",fr:"plan / projet",type:"nom",ex:"계획이 있어요? — Vous avez un plan ?"},
+{n:374,kr:"방법",rom:"bangbeop",fr:"méthode / façon",type:"nom",ex:"방법이 있어요 — Il y a une façon"},
+{n:375,kr:"이유",rom:"iyu",fr:"raison / motif",type:"nom",ex:"이유가 뭐예요? — Quelle est la raison ?"},
+{n:376,kr:"문제",rom:"munje",fr:"problème / question",type:"nom",ex:"문제가 생겼어요 — Un problème est apparu"},
+{n:377,kr:"답",rom:"dap",fr:"réponse",type:"nom",ex:"답이 뭐예요? — Quelle est la réponse ?"},
+{n:378,kr:"질문",rom:"jilmun",fr:"question",type:"nom",ex:"질문 있어요? — Vous avez une question ?"},
+{n:379,kr:"결과",rom:"gyeolgwa",fr:"résultat",type:"nom",ex:"결과가 어때요? — Quel est le résultat ?"},
+{n:380,kr:"경험",rom:"gyeongheom",fr:"expérience",type:"nom",ex:"좋은 경험이에요 — C'est une bonne expérience"},
+{n:381,kr:"기회",rom:"gihoe",fr:"opportunité / chance",type:"nom",ex:"기회가 왔어요 — L'occasion est venue"},
+{n:382,kr:"성공",rom:"seonggong",fr:"succès / réussite",type:"nom",ex:"성공했어요! — J'ai réussi !"},
+{n:383,kr:"실패",rom:"silpae",fr:"échec",type:"nom",ex:"실패해도 괜찮아요 — Échouer, c'est normal"},
+{n:384,kr:"노력",rom:"noryeok",fr:"effort",type:"nom",ex:"노력하면 돼요 — Si vous faites des efforts, ça marchera"},
+{n:385,kr:"연습",rom:"yeonseup",fr:"pratique / entraînement",type:"nom",ex:"연습이 중요해요 — La pratique est importante"},
+{n:386,kr:"실력",rom:"sillak",fr:"compétence / niveau",type:"nom",ex:"실력이 늘었어요 — Mon niveau a progressé"},
+{n:387,kr:"지식",rom:"jisik",fr:"savoir / connaissance",type:"nom",ex:"지식이 많아요 — Il a beaucoup de savoir"},
+{n:388,kr:"정보",rom:"jeongbo",fr:"information",type:"nom",ex:"정보를 찾아요 — Je cherche des informations"},
+{n:389,kr:"뉴스",rom:"nyuseu",fr:"nouvelles / actualités",type:"nom",ex:"뉴스 봐요? — Vous regardez les actualités ?"},
+{n:390,kr:"날짜",rom:"naltja",fr:"date",type:"nom",ex:"날짜가 언제예요? — C'est quelle date ?"},
+{n:391,kr:"주소",rom:"juso",fr:"adresse",type:"nom",ex:"주소가 어떻게 돼요? — Quelle est votre adresse ?"},
+{n:392,kr:"번호",rom:"beonho",fr:"numéro",type:"nom",ex:"전화번호 주세요 — Donnez-moi votre numéro de téléphone"},
+{n:393,kr:"가격",rom:"gagyeok",fr:"prix",type:"nom",ex:"가격이 얼마예요? — Quel est le prix ?"},
+{n:394,kr:"할인",rom:"harin",fr:"réduction / remise",type:"nom",ex:"할인 돼요? — Il y a une réduction ?"},
+{n:395,kr:"영수증",rom:"yeongsujung",fr:"reçu / ticket de caisse",type:"nom",ex:"영수증 주세요 — Donnez-moi le reçu"},
+{n:396,kr:"예약",rom:"yeyak",fr:"réservation",type:"nom",ex:"예약했어요 — J'ai réservé"},
+{n:397,kr:"메뉴",rom:"menyu",fr:"menu",type:"nom",ex:"메뉴 주세요 — Le menu s'il vous plaît"},
+{n:398,kr:"주문",rom:"jumun",fr:"commande",type:"nom",ex:"주문할게요 — Je vais commander"},
+{n:399,kr:"계산",rom:"gyesan",fr:"addition / calcul",type:"nom",ex:"계산서 주세요 — L'addition s'il vous plaît"},
+{n:400,kr:"팁",rom:"tip",fr:"pourboire / conseil",type:"nom",ex:"팁이 필요해요? — Il faut laisser un pourboire ?"},
+];
+
+// Extend with placeholder words 401-2000
+for(let i=401;i<=2000;i++){
+  W.push({n:i,kr:"—",rom:"—",fr:`Mot #${i} (bientôt disponible)`,type:"—",ex:"—"});
+}
+
+const SECS=[];
+for(let s=0;s<20;s++) SECS.push({start:s*100+1,end:(s+1)*100,label:`${s*100+1}–${(s+1)*100}`});
+
+const EXPR=[
+  {cat:"Salutations",kr:"안녕하세요!",rom:"annyeonghaseyo!",fr:"Bonjour ! (formel)",note:"Utilisé avec les supérieurs ou inconnus"},
+  {cat:"Salutations",kr:"안녕!",rom:"annyeong!",fr:"Salut ! (informel)",note:"Entre amis du même âge"},
+  {cat:"Salutations",kr:"처음 뵙겠습니다",rom:"cheoeum boepgesseumnida",fr:"Enchanté(e) de vous rencontrer",note:"Première rencontre formelle"},
+  {cat:"Salutations",kr:"잘 지냈어요?",rom:"jal jinaesseoyo?",fr:"Comment ça va ? (après une absence)",note:"À quelqu'un qu'on n'a pas vu depuis un moment"},
+  {cat:"Salutations",kr:"오랜만이에요!",rom:"oraenmanieyo!",fr:"Ça fait longtemps !",note:"Après une longue séparation"},
+  {cat:"Politesse",kr:"감사합니다",rom:"gamsahamnida",fr:"Merci beaucoup (formel)",note:"Forme très polie"},
+  {cat:"Politesse",kr:"고마워요",rom:"gomawoyo",fr:"Merci (courant)",note:"Registre neutre"},
+  {cat:"Politesse",kr:"죄송합니다",rom:"joesonghamnida",fr:"Je suis désolé(e) (formel)",note:"Excuses sincères et formelles"},
+  {cat:"Politesse",kr:"괜찮아요",rom:"gwaenchanayo",fr:"Ça va / Ce n'est rien",note:"Pour rassurer quelqu'un"},
+  {cat:"Politesse",kr:"실례합니다",rom:"sillyehamnida",fr:"Excusez-moi (pour déranger)",note:"Pour attirer l'attention poliment"},
+  {cat:"Quotidien",kr:"밥 먹었어요?",rom:"bap meogeosseoyo?",fr:"Vous avez mangé ?",note:"En Corée, souvent une façon de dire 'ça va ?'"},
+  {cat:"Quotidien",kr:"잘 먹겠습니다",rom:"jal meokgesseumnida",fr:"Je vais bien manger (avant de manger)",note:"Expression de gratitude avant le repas"},
+  {cat:"Quotidien",kr:"잘 먹었습니다",rom:"jal meogeosseumnida",fr:"J'ai bien mangé (après le repas)",note:"Expression de satisfaction après le repas"},
+  {cat:"Quotidien",kr:"어디서 왔어요?",rom:"eodiseo wasseoyo?",fr:"D'où venez-vous ?",note:"Pour demander l'origine"},
+  {cat:"Quotidien",kr:"한국어를 배우고 있어요",rom:"hangugeo baeugo isseoyo",fr:"J'apprends le coréen",note:"Utile pour se présenter"},
+  {cat:"Shopping",kr:"얼마예요?",rom:"eolmayeyo?",fr:"C'est combien ?",note:"Pour demander le prix"},
+  {cat:"Shopping",kr:"깎아 주세요",rom:"kkakka juseyo",fr:"Faites-moi une réduction",note:"Marchander au marché"},
+  {cat:"Shopping",kr:"이거 주세요",rom:"igeo juseyo",fr:"Donnez-moi ça",note:"Pour commander"},
+  {cat:"Shopping",kr:"카드로 계산할 수 있어요?",rom:"kadeuro gyesan hal su isseoyo?",fr:"Je peux payer par carte ?",note:"Dans les magasins"},
+  {cat:"Transport",kr:"어디서 갈아타요?",rom:"eodiseo garatayo?",fr:"Où est-ce que je change de ligne ?",note:"Dans le métro"},
+  {cat:"Transport",kr:"여기서 내려 주세요",rom:"yeogiseo naeryeo juseyo",fr:"Déposez-moi ici",note:"Dans un taxi"},
+  {cat:"Transport",kr:"길을 잃었어요",rom:"gireul ireosseoyo",fr:"Je me suis perdu(e)",note:"Pour demander de l'aide"},
+  {cat:"Restaurant",kr:"추천해 주세요",rom:"chucheonhae juseyo",fr:"Recommandez-moi quelque chose",note:"Au restaurant"},
+  {cat:"Restaurant",kr:"맵지 않게 해주세요",rom:"maepji anke haejuseyo",fr:"Pas épicé s'il vous plaît",note:"Pour ajuster l'intensité"},
+  {cat:"Restaurant",kr:"계산서 주세요",rom:"gyesanseo juseyo",fr:"L'addition s'il vous plaît",note:"Pour régler"},
+  {cat:"Sentiments",kr:"너무 좋아요!",rom:"neomu joayo!",fr:"C'est super / J'adore !",note:"Enthousiasme général"},
+  {cat:"Sentiments",kr:"정말요?",rom:"jeongmallyo?",fr:"Vraiment ?",note:"Surprise ou incrédulité"},
+  {cat:"Sentiments",kr:"힘내세요!",rom:"himnaesyo!",fr:"Courage ! / Bon courage !",note:"Pour encourager"},
+  {cat:"Sentiments",kr:"축하해요!",rom:"chukahaeyo!",fr:"Félicitations !",note:"Pour féliciter"},
+  {cat:"Sentiments",kr:"별로예요",rom:"byeolloyeyo",fr:"C'est pas terrible / pas top",note:"Pour exprimer une déception légère"},
+  {cat:"K-culture",kr:"대박이에요!",rom:"daebagieyo!",fr:"C'est incroyable / jackpot !",note:"Expression d'enthousiasme coréenne"},
+  {cat:"K-culture",kr:"화이팅!",rom:"hwaiting!",fr:"Allez ! / Courage !",note:"Cri d'encouragement très courant"},
+  {cat:"K-culture",kr:"아이고!",rom:"aigo!",fr:"Oh là là ! / Mon Dieu !",note:"Exclamation de surprise ou frustration"},
+  {cat:"K-culture",kr:"헐!",rom:"heol!",fr:"Quoi ?! / No way!",note:"Expression de choc (langage jeune)"},
+  {cat:"K-culture",kr:"맞아요!",rom:"majayo!",fr:"C'est vrai ! / Exactement !",note:"Pour acquiescer avec enthousiasme"},
+];
+
+let tab='fc', sec=0, cards=[], idx=0, scores={ok:0,ko:0}, listSec=0, exprCat='Tous';
+
+function getW(s){return W.filter(w=>w.n>=SECS[s].start&&w.n<=SECS[s].end);}
+
+function setTab(t,el){
+  tab=t;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('v-fc').style.display=t==='fc'?'block':'none';
+  document.getElementById('v-list').style.display=t==='list'?'block':'none';
+  document.getElementById('v-expr').style.display=t==='expr'?'block':'none';
+  if(t==='list'){renderListSecs();renderList();}
+  if(t==='expr'){renderExprCats();renderExprs();}
+}
+
+function renderFCSecs(){
+  document.getElementById('fc-secs').innerHTML=SECS.map((s,i)=>`<button class="sec-btn ${i===sec?'active':''}" onclick="setFCSec(${i})">${s.label}</button>`).join('');
+}
+function setFCSec(i){sec=i;cards=[...getW(i)];idx=0;scores={ok:0,ko:0};renderFCSecs();updateStats();showCard();}
+function updateStats(){
+  const tot=cards.length,rem=Math.max(0,tot-scores.ok-scores.ko);
+  document.getElementById('s-tot').textContent=tot;
+  document.getElementById('s-ok').textContent=scores.ok;
+  document.getElementById('s-ko').textContent=scores.ko;
+  document.getElementById('s-rem').textContent=rem;
+  document.getElementById('prog').style.width=tot>0?Math.round(((scores.ok+scores.ko)/tot)*100)+'%':'0%';
+}
+function showCard(){
+  document.getElementById('fc').classList.remove('flip');
+  const w=cards[idx];if(!w)return;
+  const num=cards.length;
+  document.getElementById('fc-n').textContent=`${idx+1}/${num}`;
+  document.getElementById('fc-n2').textContent=`${idx+1}/${num}`;
+  document.getElementById('fc-kr').textContent=w.kr;
+  document.getElementById('fc-rom').textContent=w.rom;
+  document.getElementById('fc-type').textContent=w.type;
+  document.getElementById('fc-fr').textContent=w.fr;
+  document.getElementById('fc-ex').textContent=w.ex;
+}
+function flip(){document.getElementById('fc').classList.toggle('flip');}
+function next(){if(idx<cards.length-1){idx++;showCard();}}
+function mark(ok){if(ok)scores.ok++;else scores.ko++;updateStats();if(idx<cards.length-1){idx++;showCard();}}
+function reset(){cards=[...getW(sec)];idx=0;scores={ok:0,ko:0};updateStats();showCard();}
+function shuffle(){cards=[...getW(sec)].sort(()=>Math.random()-.5);idx=0;scores={ok:0,ko:0};updateStats();showCard();}
+
+function renderListSecs(){
+  document.getElementById('list-secs').innerHTML=SECS.map((s,i)=>`<button class="sec-btn ${i===listSec?'active':''}" onclick="setListSec(${i})">${s.label}</button>`).join('');
+}
+function setListSec(i){listSec=i;renderListSecs();renderList();}
+function renderList(){
+  const q=(document.getElementById('srch')?.value||'').toLowerCase();
+  let ws=q?W.filter(w=>w.kr.includes(q)||w.rom.toLowerCase().includes(q)||w.fr.toLowerCase().includes(q)):getW(listSec);
+  const c=document.getElementById('list-cont');
+  if(!ws.length||ws[0].kr==='—'){c.innerHTML='<div class="empty">Cette section sera bientôt disponible</div>';return;}
+  c.innerHTML=`<div class="w-list">${ws.map(w=>`<div class="w-row"><span class="w-n">${w.n}</span><span class="w-kr">${w.kr}</span><span class="w-rom">${w.rom}</span><span class="w-fr">${w.fr}</span><span class="w-type">${w.type}</span></div>`).join('')}</div>`;
+}
+
+function renderExprCats(){
+  const cats=['Tous',...new Set(EXPR.map(e=>e.cat))];
+  document.getElementById('expr-cats').innerHTML=cats.map(c=>`<button class="sec-btn ${c===exprCat?'active':''}" onclick="setExprCat('${c}')">${c}</button>`).join('');
+}
+function setExprCat(c){exprCat=c;renderExprCats();renderExprs();}
+function renderExprs(){
+  const es=exprCat==='Tous'?EXPR:EXPR.filter(e=>e.cat===exprCat);
+  document.getElementById('expr-cont').innerHTML=es.map(e=>`<div class="expr-card"><span class="expr-cat">${e.cat}</span><div class="expr-kr">${e.kr}</div><div class="expr-rom">${e.rom}</div><div class="expr-fr">${e.fr}</div><div class="expr-note">${e.note}</div></div>`).join('');
+}
+
+renderFCSecs();setFCSec(0);
+</script>
+</body>
+</html>
